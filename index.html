@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeMaster Pro</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        :root {
+            --bg-grad-1: #f8fafc;
+            --bg-grad-2: #e2e8f0;
+            --text-color: #0f172a;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --correct: #16a34a;
+            --incorrect: #dc2626;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --card-border: rgba(0, 0, 0, 0.1);
+            --key-bg: #cbd5e1;
+            --key-active: #2563eb;
+            --key-shadow: rgba(0, 0, 0, 0.1);
+            --f-pinky-l: #ec4899;
+            --f-ring-l: #a855f7;
+            --f-mid-l: #3b82f6;
+            --f-index-l: #0ea5e9;
+            --f-thumb: #eab308;
+            --f-index-r: #10b981;
+            --f-mid-r: #84cc16;
+            --f-ring-r: #f97316;
+            --f-pinky-r: #ef4444;
+        }
+        
+        [data-theme="dark"] {
+            --bg-grad-1: #0f172a;
+            --bg-grad-2: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --correct: #22c55e;
+            --incorrect: #ef4444;
+            --card-bg: rgba(30, 41, 59, 0.6);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --key-bg: #334155;
+            --key-active: #3b82f6;
+            --key-shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2));
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .controls-header {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        button {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-color);
+            padding: 0.6rem 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .level-selector {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+            scrollbar-width: none; /* Firefox */
+        }
+        
+        .level-selector::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+
+        .level-btn {
+            background: var(--key-bg);
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .level-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .level-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: var(--card-bg);
+        }
+
+        .main-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: var(--card-border);
+            border-radius: 3px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            width: 0%;
+            transition: width 0.2s ease-out;
+        }
+
+        .text-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            justify-content: center;
+            min-height: 120px;
+        }
+
+        .text-display span {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 2.5rem;
+            height: 3.2rem;
+            background: var(--card-bg);
+            border: 2px solid var(--card-border);
+            border-radius: 8px;
+            color: var(--text-muted);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.1s;
+            position: relative;
+        }
+
+        .text-display span.correct {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: var(--correct);
+            color: var(--correct);
+        }
+
+        .text-display span.incorrect {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: var(--incorrect);
+            color: var(--incorrect);
+        }
+
+        .text-display span.current {
+            background: rgba(59, 130, 246, 0.15);
+            border-color: var(--primary);
+            color: var(--primary);
+            border-bottom-width: 4px;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(59, 130, 246, 0.2);
+        }
+
+        .text-display span.space-char {
+            color: transparent;
+        }
+
+        .text-display span.current.space-char::after {
+            content: '_';
+            color: var(--primary);
+            position: absolute;
+            bottom: 4px;
+            font-weight: 800;
+        }
+
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 2rem;
+            align-items: center;
+        }
+
+        .key-row {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .key {
+            background: var(--key-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 0.8rem;
+            min-width: 45px;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-color);
+            box-shadow: 0 4px 0 var(--key-shadow);
+            text-transform: uppercase;
+            transition: all 0.1s;
+        }
+
+        .key.active {
+            background: var(--key-active);
+            color: white;
+            transform: translateY(4px);
+            box-shadow: 0 0 0 var(--key-shadow);
+        }
+
+        .key.highlight {
+            border: 2px solid var(--primary);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4), 0 4px 0 var(--key-shadow);
+        }
+        
+        .key.highlight.active {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4), 0 0 0 var(--key-shadow);
+        }
+
+        .space-key {
+            min-width: 300px;
+        }
+
+        .f-pinky-l { border-bottom: 4px solid var(--f-pinky-l); }
+        .f-ring-l { border-bottom: 4px solid var(--f-ring-l); }
+        .f-mid-l { border-bottom: 4px solid var(--f-mid-l); }
+        .f-index-l { border-bottom: 4px solid var(--f-index-l); }
+        .f-thumb { border-bottom: 4px solid var(--f-thumb); }
+        .f-index-r { border-bottom: 4px solid var(--f-index-r); }
+        .f-mid-r { border-bottom: 4px solid var(--f-mid-r); }
+        .f-ring-r { border-bottom: 4px solid var(--f-ring-r); }
+        .f-pinky-r { border-bottom: 4px solid var(--f-pinky-r); }
+
+        .finger-guide {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-color);
+            font-weight: 600;
+        }
+        .finger-legend {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: var(--card-bg);
+            padding: 0.3rem 0.6rem;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+        }
+        .finger-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        #hidden-input {
+            position: absolute;
+            opacity: 0;
+            z-index: -1;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal {
+            background: var(--bg-grad-1);
+            border: 1px solid var(--card-border);
+            padding: 3rem;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            transform: translateY(20px);
+            transition: transform 0.3s;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-overlay.show .modal {
+            transform: translateY(0);
+        }
+
+        .modal h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal p {
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+        }
+
+        .leaderboard-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .certificate-card {
+            background: #fff;
+            color: #0f172a;
+            padding: 3rem;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 650px;
+            width: 95%;
+            border: 12px solid #cbd5e1;
+            outline: 3px solid #3b82f6;
+            outline-offset: -16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            background-image: repeating-linear-gradient(45deg, rgba(59, 130, 246, 0.05) 0, rgba(59, 130, 246, 0.05) 2px, transparent 2px, transparent 8px);
+        }
+
+        .certificate-card h1 {
+            font-family: 'Times New Roman', serif;
+            font-size: 2.8rem;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .certificate-card h2 {
+            font-size: 2rem;
+            color: #3b82f6;
+            margin: 1.5rem 0;
+            font-weight: 800;
+        }
+        
+        .certificate-signature {
+            margin-top: 3rem;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 2rem;
+            font-family: 'Times New Roman', serif;
+        }
+        
+        .certificate-signature div {
+            border-top: 1px solid #1e293b;
+            padding-top: 0.5rem;
+            width: 40%;
+        }
+
+        #ghost-finger {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            pointer-events: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 50;
+            opacity: 0;
+            transform: translate(-50%, -50%);
+            border: 4px solid #3b82f6;
+        }
+
+        /* Auth Modal Styles */
+        .auth-container { display: flex; flex-direction: column; gap: 1rem; text-align: left; }
+        .auth-container label { font-size: 0.9rem; font-weight: 600; color: var(--text-color); margin-bottom: -0.5rem; }
+        .auth-container input { padding: 0.8rem; border-radius: 8px; border: 1px solid var(--card-border); background: var(--card-bg); color: var(--text-color); font-size: 1rem; outline: none; transition: border-color 0.2s; }
+        .auth-container input:focus { border-color: var(--primary); }
+        .auth-tabs { display: flex; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--card-border); }
+        .auth-tabs button { flex: 1; background: transparent; border: none; border-bottom: 3px solid transparent; border-radius: 0; padding: 0.5rem; font-size: 1.1rem; color: var(--text-muted); }
+        .auth-tabs button.active { border-bottom-color: var(--primary); color: var(--primary); font-weight: 800; }
+        .auth-error { color: var(--incorrect); font-size: 0.9rem; text-align: center; min-height: 20px; margin-top: 0.5rem; }
+        
+        .user-info { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+
+        @media print {
+            body * { visibility: hidden; }
+            .modal-overlay { background: transparent; }
+            #cert-modal, #cert-modal * { visibility: visible; }
+            #cert-modal { position: absolute; left: 0; top: 0; align-items: flex-start; }
+            .certificate-card { border-color: #000; outline-color: #000; box-shadow: none; width: 100%; max-width: 100%; margin: 0; padding: 20px; }
+            .certificate-card button { display: none; }
+            .container { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .keyboard, .finger-guide { display: none; }
+            .text-display { font-size: 1.3rem; min-height: 100px; }
+            .main-card { padding: 1.5rem; }
+            .stat-value { font-size: 2rem; }
+            .header { flex-direction: column; gap: 1rem; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="logo">TypeMaster Pro</div>
+        <div class="controls-header">
+            <div class="user-info" id="user-info" style="display:none;">
+                <span id="user-name">User</span>
+                <button onclick="logout()" style="padding: 0.3rem 0.6rem; font-size:0.8rem; background: var(--incorrect); color: white; border: none;">Logout</button>
+            </div>
+            <button onclick="toggleFingerGuide()" id="guide-btn">
+                🖐️ Guide: ON
+            </button>
+            <div class="leaderboard-badge" id="best-wpm-badge">
+                🏆 Best: 0 WPM
+            </div>
+            <button onclick="toggleTheme()" id="theme-btn">
+                🌙 Theme
+            </button>
+        </div>
+    </header>
+
+    <div class="level-selector" id="level-selector">
+        <!-- Level buttons injected here -->
+    </div>
+
+    <div class="main-card" id="game-area">
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="stat-value" id="wpm">0</div>
+                <div class="stat-label">WPM</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="accuracy">100<span style="font-size:1.5rem">%</span></div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="time">0<span style="font-size:1.5rem">s</span></div>
+                <div class="stat-label">Time</div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <div class="text-display" id="text-display">
+            <!-- Text injected here -->
+        </div>
+        
+        <input type="text" id="hidden-input" autocomplete="off" spellcheck="false">
+
+        <div style="display: flex; justify-content: center; margin-top: 1rem;">
+            <button onclick="restartLevel()">🔄 Restart Level</button>
+        </div>
+
+        <div class="finger-guide">
+            <div class="finger-legend"><div class="finger-dot" style="background: var(--f-pinky-l)"></div>Left Pinky (Q,A,Z)</div>
+            <div class="finger-legend"><div class="finger-dot" style="background: var(--f-ring-l)"></div>Left Ring (W,S,X)</div>
+            <div class="finger-legend"><div class="finger-dot" style="background: var(--f-mid-l)"></div>Left Middle (E,D,C)</div>
+            <div class="finger-legend"><div class="finger-dot" style="background: var(--f-index-l)"></div>Left Index (R,F,V,T,G,B)</div>
+            <div class="finger-legend"><div class="finger-dot" style="background: var(--f-thumb)"></div>Thumbs (Space)</div>
+            <div class="finger-legend"><div class="finger-dot" style="background: var(--f-index-r)"></div>Right Index (Y,H,N,U,J,M)</div>
+            <div class="finger-legend"><div class="finger-dot" style="background: var(--f-mid-r)"></div>Right Middle (I,K,,)</div>
+            <div class="finger-legend"><div class="finger-dot" style="background: var(--f-ring-r)"></div>Right Ring (O,L,.)</div>
+            <div class="finger-legend"><div class="finger-dot" style="background: var(--f-pinky-r)"></div>Right Pinky (P,;,/)</div>
+        </div>
+
+        <div class="keyboard" id="keyboard" style="position: relative;">
+            <div id="ghost-finger"></div>
+            <!-- Keyboard injected here -->
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <h2 id="modal-title">Level Completed!</h2>
+        <p id="modal-msg">WPM: 45 | Accuracy: 95%</p>
+        <div class="modal-buttons">
+            <button onclick="closeModal()">Close</button>
+            <button class="btn-primary" id="modal-next-btn" onclick="nextLevel()">Next Level ➔</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="cert-modal">
+    <div class="certificate-card">
+        <h1>Certificate of Completion</h1>
+        <p style="font-size:1.2rem; font-style:italic; margin-bottom:1rem; color:#64748b;">This certifies that</p>
+        <p style="font-size:1.5rem; font-weight:600;">The User</p>
+        <p style="font-size:1.2rem; font-style:italic; margin-top:1rem; color:#64748b;">has successfully mastered the</p>
+        <h2>TypeMaster Pro Course</h2>
+        <p style="font-size:1.2rem; color:#334155;">Achieving a Final Speed of <strong><span id="cert-wpm"></span> WPM</strong> with an Accuracy of <strong><span id="cert-acc"></span>%</strong></p>
+        
+        <div class="certificate-signature">
+            <div>Course Instructor</div>
+            <div>Date: <span id="cert-date"></span></div>
+        </div>
+
+        <div class="modal-buttons" style="margin-top:2rem;">
+            <button onclick="document.getElementById('cert-modal').classList.remove('show')" style="border: 1px solid #cbd5e1; background: #f8fafc; color:#0f172a;">Close</button>
+            <button onclick="window.print()" class="btn-primary">🖨️ Print Certificate</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="auth-modal">
+    <div class="modal" style="transform: none;">
+        <h2 id="auth-title">Welcome</h2>
+        <div class="auth-tabs">
+            <button class="active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
+            <button id="tab-register" onclick="switchAuthTab('register')">Register</button>
+        </div>
+        <div class="auth-container">
+            <label>Username</label>
+            <input type="text" id="auth-username" placeholder="Enter username" autocomplete="off">
+            <label>Password</label>
+            <input type="password" id="auth-password" placeholder="Enter password">
+            <div class="auth-error" id="auth-error"></div>
+            <button class="btn-primary" id="auth-btn" onclick="handleAuth()" style="width: 100%; justify-content: center; margin-top: 0.5rem;">Login</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Audio Context for sound effects
+    let audioCtx;
+    function playSound() {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.05);
+            
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.05);
+        } catch(e) {}
+    }
+
+    const levels = [
+        { id: 1, title: "Home Row", text: "asdf jkl; asdf jkl; fdsa ;lkj asdf jkl;", timeLimit: 30 },
+        { id: 2, title: "Top Row", text: "qwerty uiop qwerty uiop ytrewq poiu", timeLimit: 40 },
+        { id: 3, title: "Bottom Row", text: "zxcvbn m,./ zxcvbn m,./ nbvcxz", timeLimit: 40 },
+        { id: 4, title: "Words", text: "the quick brown fox jumps over the lazy dog", timeLimit: 45 },
+        { id: 5, title: "Sentences", text: "The sun is shining brightly today. A gentle breeze is blowing.", timeLimit: 50 },
+        { id: 6, title: "Paragraphs", text: "Typing fast requires practice and patience. Do not look at the keyboard while typing. Your muscle memory will naturally guide your fingers to the correct keys.", timeLimit: 80 },
+        { id: 7, title: "Numbers", text: "12345 67890 13579 24680 09876 54321 102938 4756", timeLimit: 60 },
+        { id: 8, title: "Symbols", text: "!@#$% ^&*() _+-= []{}| ;:'\",.<>/? ~` \\", timeLimit: 70 },
+        { id: 9, title: "Mixed", text: "Cost: $45.99 (Tax included) - Email us at info@example.com! We're open 24/7.", timeLimit: 80 },
+        { id: 10, title: "Code", text: "function add(a, b) { return a + b; } const user = { name: \"John\", age: 30 };", timeLimit: 90 }
+    ];
+
+    const keyboardLayout = [
+        ['1','2','3','4','5','6','7','8','9','0','-','='],
+        ['q','w','e','r','t','y','u','i','o','p','[',']','\\'],
+        ['a','s','d','f','g','h','j','k','l',';','\''],
+        ['z','x','c','v','b','n','m',',','.','/'],
+        [' ']
+    ];
+
+    let fingerGuideEnabled = true;
+
+    // State Variables
+    let users = JSON.parse(localStorage.getItem('users')) || {};
+    let currentUser = localStorage.getItem('currentUser') || null;
+    let authMode = 'login';
+
+    let currentLevel = 1;
+    let highestUnlocked = 1;
+    let bestWpmAllTime = 0;
+    
+    let timeRemaining = 0;
+    let timerInterval = null;
+    let isPlaying = false;
+    let currentTargetText = '';
+    let typedChars = 0;
+    let correctChars = 0;
+
+    // DOM Elements
+    const textDisplay = document.getElementById('text-display');
+    const hiddenInput = document.getElementById('hidden-input');
+    const wpmDisplay = document.getElementById('wpm');
+    const accDisplay = document.getElementById('accuracy');
+    const timeDisplay = document.getElementById('time');
+    const levelSelector = document.getElementById('level-selector');
+    const progressBar = document.getElementById('progress-bar');
+    const bestWpmBadge = document.getElementById('best-wpm-badge');
+
+    // Init
+    function init() {
+        createKeyboard();
+        
+        hiddenInput.addEventListener('input', handleTyping);
+        document.getElementById('game-area').addEventListener('click', () => hiddenInput.focus());
+        document.addEventListener('keydown', handleKeyDown);
+        document.addEventListener('keyup', handleKeyUp);
+        
+        // Check saved theme
+        const btn = document.getElementById('theme-btn');
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            btn.innerText = '☀️ Theme';
+        } else {
+            document.documentElement.setAttribute('data-theme', 'light');
+            btn.innerText = '🌙 Theme';
+        }
+
+        if (!currentUser) {
+            document.getElementById('auth-modal').classList.add('show');
+            document.getElementById('game-area').style.display = 'none';
+            document.getElementById('level-selector').style.display = 'none';
+        } else {
+            loadUserData();
+        }
+    }
+
+    function loadUserData() {
+        document.getElementById('auth-modal').classList.remove('show');
+        document.getElementById('game-area').style.display = 'block';
+        document.getElementById('level-selector').style.display = 'flex';
+        document.getElementById('user-info').style.display = 'flex';
+        document.getElementById('user-name').innerText = currentUser;
+        
+        highestUnlocked = users[currentUser].highestUnlocked || 1;
+        bestWpmAllTime = users[currentUser].bestWpm || 0;
+        
+        bestWpmBadge.innerHTML = `🏆 Best: ${bestWpmAllTime} WPM`;
+        renderLevelSelector();
+        loadLevel(highestUnlocked > levels.length ? levels.length : highestUnlocked);
+    }
+
+    function switchAuthTab(mode) {
+        authMode = mode;
+        document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+        document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+        document.getElementById('auth-btn').innerText = mode === 'login' ? 'Login' : 'Register';
+        document.getElementById('auth-error').innerText = '';
+    }
+
+    function handleAuth() {
+        const user = document.getElementById('auth-username').value.trim();
+        const pass = document.getElementById('auth-password').value.trim();
+        const err = document.getElementById('auth-error');
+        
+        if (!user || !pass) {
+            err.innerText = "Please enter both username and password.";
+            return;
+        }
+
+        if (authMode === 'register') {
+            if (users[user]) {
+                err.innerText = "Username already exists. Please login.";
+            } else {
+                users[user] = { password: pass, highestUnlocked: 1, bestWpm: 0 };
+                localStorage.setItem('users', JSON.stringify(users));
+                currentUser = user;
+                localStorage.setItem('currentUser', user);
+                loadUserData();
+            }
+        } else {
+            if (!users[user]) {
+                err.innerText = "Username not found.";
+            } else if (users[user].password !== pass) {
+                err.innerText = "Incorrect password.";
+            } else {
+                currentUser = user;
+                localStorage.setItem('currentUser', user);
+                loadUserData();
+            }
+        }
+    }
+
+    function logout() {
+        currentUser = null;
+        localStorage.removeItem('currentUser');
+        location.reload();
+    }
+
+    function getFingerClass(key) {
+        if (['1','2','q','a','z'].includes(key)) return 'f-pinky-l';
+        if (['3','w','s','x'].includes(key)) return 'f-ring-l';
+        if (['4','e','d','c'].includes(key)) return 'f-mid-l';
+        if (['5','6','r','f','v','t','g','b'].includes(key)) return 'f-index-l';
+        if (key === ' ') return 'f-thumb';
+        if (['7','8','y','h','n','u','j','m'].includes(key)) return 'f-index-r';
+        if (['9','i','k',','].includes(key)) return 'f-mid-r';
+        if (['0','o','l','.'].includes(key)) return 'f-ring-r';
+        if (['-','=','p',';','/','[',']','\\','\''].includes(key)) return 'f-pinky-r';
+        return '';
+    }
+
+    function createKeyboard() {
+        const kbContainer = document.getElementById('keyboard');
+        keyboardLayout.forEach(row => {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'key-row';
+            row.forEach(key => {
+                const keyDiv = document.createElement('div');
+                const fingerClass = getFingerClass(key);
+                keyDiv.className = `key ${key === ' ' ? 'space-key' : ''} ${fingerClass}`;
+                
+                let keyIdSuffix = key;
+                if (key === ' ') keyIdSuffix = 'space';
+                else if (key === ';') keyIdSuffix = 'semicolon';
+                else if (key === ',') keyIdSuffix = 'comma';
+                else if (key === '.') keyIdSuffix = 'period';
+                else if (key === '/') keyIdSuffix = 'slash';
+                else if (key === '\\') keyIdSuffix = 'backslash';
+                else if (key === '[') keyIdSuffix = 'bracketl';
+                else if (key === ']') keyIdSuffix = 'bracketr';
+                else if (key === '\'') keyIdSuffix = 'quote';
+                else if (key === '-') keyIdSuffix = 'dash';
+                else if (key === '=') keyIdSuffix = 'equals';
+                
+                keyDiv.id = `key-${keyIdSuffix}`;
+                keyDiv.innerText = key === ' ' ? 'SPACE' : key;
+                rowDiv.appendChild(keyDiv);
+            });
+            kbContainer.appendChild(rowDiv);
+        });
+    }
+
+    function loadLevel(levelId) {
+        clearInterval(timerInterval);
+        isPlaying = false;
+        currentLevel = levelId;
+        const level = levels.find(l => l.id === levelId);
+        currentTargetText = level.text;
+        timeRemaining = level.timeLimit;
+        
+        hiddenInput.value = '';
+        hiddenInput.disabled = false;
+        typedChars = 0;
+        correctChars = 0;
+        
+        updateStatsUI(0, 100, timeRemaining);
+        progressBar.style.width = '0%';
+        
+        renderLevelSelector();
+        renderText();
+        highlightKeyToPress();
+        hiddenInput.focus();
+    }
+
+    function restartLevel() {
+        closeModal();
+        loadLevel(currentLevel);
+    }
+
+    function renderLevelSelector() {
+        levelSelector.innerHTML = '';
+        levels.forEach(level => {
+            const btn = document.createElement('button');
+            btn.className = `level-btn ${level.id === currentLevel ? 'active' : ''}`;
+            btn.innerText = `Level ${level.id}`;
+            btn.disabled = level.id > highestUnlocked;
+            btn.onclick = () => loadLevel(level.id);
+            levelSelector.appendChild(btn);
+        });
+    }
+
+    function handleTyping(e) {
+        if (!isPlaying) {
+            startTimer();
+            isPlaying = true;
+        }
+        
+        playSound();
+        const typedText = hiddenInput.value;
+        typedChars = typedText.length;
+        
+        renderText();
+        highlightKeyToPress();
+        
+        // Progress Bar Update
+        const progress = (typedChars / currentTargetText.length) * 100;
+        progressBar.style.width = `${Math.min(progress, 100)}%`;
+        
+        if (typedText.length >= currentTargetText.length) {
+            finishLevel();
+        }
+    }
+
+    function renderText() {
+        const typedText = hiddenInput.value;
+        let html = '';
+        correctChars = 0;
+        
+        for (let i = 0; i < currentTargetText.length; i++) {
+            const targetChar = currentTargetText[i];
+            const typedChar = typedText[i];
+            const isSpace = targetChar === ' ';
+            const displayChar = isSpace ? '&nbsp;' : targetChar;
+            const spaceClass = isSpace ? ' space-char' : '';
+            
+            if (typedChar === undefined) {
+                if (i === typedText.length) {
+                    html += `<span class="current${spaceClass}">${displayChar}</span>`;
+                } else {
+                    html += `<span class="${spaceClass}">${displayChar}</span>`;
+                }
+            } else if (typedChar === targetChar) {
+                html += `<span class="correct${spaceClass}">${displayChar}</span>`;
+                correctChars++;
+            } else {
+                html += `<span class="incorrect${spaceClass}">${displayChar}</span>`;
+            }
+        }
+        textDisplay.innerHTML = html;
+        
+        updateLiveStats();
+    }
+
+    function updateLiveStats() {
+        const level = levels.find(l => l.id === currentLevel);
+        const timeElapsed = level.timeLimit - timeRemaining;
+        
+        let wpm = 0;
+        if (timeElapsed > 0 && isPlaying) {
+            wpm = Math.round(((correctChars / 5) / timeElapsed) * 60);
+        }
+        
+        let accuracy = typedChars === 0 ? 100 : Math.round((correctChars / typedChars) * 100);
+        
+        updateStatsUI(wpm, accuracy, timeRemaining);
+    }
+
+    function updateStatsUI(wpm, acc, time) {
+        wpmDisplay.innerText = wpm;
+        accDisplay.innerHTML = `${acc}<span style="font-size:1.5rem">%</span>`;
+        timeDisplay.innerHTML = `${time}<span style="font-size:1.5rem">s</span>`;
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            updateLiveStats();
+            
+            if (timeRemaining <= 0) {
+                finishLevel(true);
+            }
+        }, 1000);
+    }
+
+    function getKeyId(keyChar) {
+        let k = keyChar.toLowerCase();
+        const shiftMap = {'!':'1','@':'2','#':'3','$':'4','%':'5','^':'6','&':'7','*':'8','(':'9',')':'0','_':'-','+':'=','{':'[','}':']','|':'\\',':':';','"':'\'','<':',','>':'.','?':'/','~':'`'};
+        if (shiftMap[keyChar]) k = shiftMap[keyChar];
+
+        if (k === ' ') return 'key-space';
+        if (k === ';') return 'key-semicolon';
+        if (k === ',') return 'key-comma';
+        if (k === '.') return 'key-period';
+        if (k === '/') return 'key-slash';
+        if (k === '\\') return 'key-backslash';
+        if (k === '[') return 'key-bracketl';
+        if (k === ']') return 'key-bracketr';
+        if (k === '\'') return 'key-quote';
+        if (k === '-') return 'key-dash';
+        if (k === '=') return 'key-equals';
+        
+        return `key-${k}`;
+    }
+
+    function highlightKeyToPress() {
+        document.querySelectorAll('.key').forEach(k => k.classList.remove('highlight'));
+        const typedText = hiddenInput.value;
+        const ghostFinger = document.getElementById('ghost-finger');
+        
+        if (!fingerGuideEnabled) {
+            ghostFinger.style.opacity = '0';
+            return;
+        }
+
+        if (typedText.length < currentTargetText.length) {
+            const nextChar = currentTargetText[typedText.length];
+            const keyEl = document.getElementById(getKeyId(nextChar));
+            if (keyEl) {
+                keyEl.classList.add('highlight');
+                
+                // Move ghost finger
+                ghostFinger.style.opacity = '1';
+                ghostFinger.style.left = (keyEl.offsetLeft + keyEl.offsetWidth / 2) + 'px';
+                ghostFinger.style.top = (keyEl.offsetTop + keyEl.offsetHeight / 2) + 'px';
+                
+                const bgColors = {
+                    'f-pinky-l': 'var(--f-pinky-l)',
+                    'f-ring-l': 'var(--f-ring-l)',
+                    'f-mid-l': 'var(--f-mid-l)',
+                    'f-index-l': 'var(--f-index-l)',
+                    'f-thumb': 'var(--f-thumb)',
+                    'f-index-r': 'var(--f-index-r)',
+                    'f-mid-r': 'var(--f-mid-r)',
+                    'f-ring-r': 'var(--f-ring-r)',
+                    'f-pinky-r': 'var(--f-pinky-r)'
+                };
+                let colorClass = Array.from(keyEl.classList).find(c => c.startsWith('f-'));
+                if (colorClass && bgColors[colorClass]) {
+                    ghostFinger.style.borderColor = bgColors[colorClass];
+                }
+            }
+        } else {
+            ghostFinger.style.opacity = '0';
+        }
+    }
+
+    function handleKeyDown(e) {
+        // Prevent default for space to avoid scrolling, but allow it to register in input if focused
+        if (e.key === ' ' && document.activeElement !== hiddenInput) {
+            e.preventDefault();
+            hiddenInput.focus();
+        }
+        
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            return;
+        }
+
+        const keyEl = document.getElementById(getKeyId(e.key));
+        if (keyEl) {
+            keyEl.classList.add('active');
+        }
+        
+        if (fingerGuideEnabled) {
+            document.getElementById('ghost-finger').style.transform = 'translate(-50%, -50%) scale(0.8)';
+        }
+    }
+
+    function handleKeyUp(e) {
+        const keyEl = document.getElementById(getKeyId(e.key));
+        if (keyEl) {
+            keyEl.classList.remove('active');
+        }
+        
+        if (fingerGuideEnabled) {
+            document.getElementById('ghost-finger').style.transform = 'translate(-50%, -50%) scale(1)';
+        }
+    }
+    
+    function toggleFingerGuide() {
+        fingerGuideEnabled = !fingerGuideEnabled;
+        document.getElementById('guide-btn').innerText = fingerGuideEnabled ? '🖐️ Guide: ON' : '🖐️ Guide: OFF';
+        document.querySelector('.finger-guide').style.display = fingerGuideEnabled ? 'flex' : 'none';
+        
+        if (!fingerGuideEnabled) {
+            document.querySelectorAll('.key').forEach(k => {
+                k.style.borderBottom = '1px solid var(--card-border)';
+            });
+            document.getElementById('ghost-finger').style.opacity = '0';
+        } else {
+            document.querySelectorAll('.key').forEach(k => {
+                k.style.borderBottom = '';
+            });
+            highlightKeyToPress();
+        }
+    }
+
+    function finishLevel(timeOut = false) {
+        clearInterval(timerInterval);
+        isPlaying = false;
+        hiddenInput.disabled = true;
+        
+        const accuracy = typedChars === 0 ? 0 : Math.round((correctChars / typedChars) * 100);
+        const level = levels.find(l => l.id === currentLevel);
+        const timeElapsed = level.timeLimit - timeRemaining;
+        const wpm = timeElapsed > 0 ? Math.round(((correctChars / 5) / timeElapsed) * 60) : 0;
+        
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMsg = document.getElementById('modal-msg');
+        const nextBtn = document.getElementById('modal-next-btn');
+        
+        if (timeOut) {
+            modalTitle.innerText = "Time's Up!";
+            modalMsg.innerText = `You didn't finish in time. Try again!`;
+            modalTitle.style.color = 'var(--incorrect)';
+            nextBtn.innerText = "Retry Level";
+            nextBtn.onclick = restartLevel;
+        } else if (accuracy >= 85) {
+            modalTitle.innerText = "Level Completed! 🎉";
+            modalMsg.innerText = `Great job! WPM: ${wpm} | Accuracy: ${accuracy}%`;
+            modalTitle.style.color = 'var(--correct)';
+            
+            // Save Progress
+            let progressUpdated = false;
+            if (currentLevel === highestUnlocked && currentLevel < levels.length) {
+                highestUnlocked++;
+                users[currentUser].highestUnlocked = highestUnlocked;
+                progressUpdated = true;
+            }
+            
+            if (wpm > bestWpmAllTime) {
+                bestWpmAllTime = wpm;
+                users[currentUser].bestWpm = bestWpmAllTime;
+                bestWpmBadge.innerHTML = `🏆 Best: ${bestWpmAllTime} WPM`;
+                progressUpdated = true;
+            }
+
+            if (progressUpdated) {
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+
+            if (currentLevel < levels.length) {
+                nextBtn.innerText = "Next Level ➔";
+                nextBtn.onclick = () => { closeModal(); loadLevel(currentLevel + 1); };
+            } else {
+                nextBtn.innerText = "Claim Certificate 🏆";
+                modalTitle.innerText = "Course Completed! 🏆";
+                nextBtn.onclick = () => {
+                    closeModal();
+                    showCertificate(wpm, accuracy);
+                };
+            }
+        } else {
+            modalTitle.innerText = "Accuracy Too Low!";
+            modalMsg.innerText = `You need 85% accuracy to pass. Yours: ${accuracy}%`;
+            modalTitle.style.color = 'var(--incorrect)';
+            nextBtn.innerText = "Retry Level";
+            nextBtn.onclick = restartLevel;
+        }
+        
+        modal.classList.add('show');
+    }
+
+    function showCertificate(wpm, acc) {
+        document.getElementById('cert-wpm').innerText = wpm;
+        document.getElementById('cert-acc').innerText = acc;
+        
+        const date = new Date();
+        document.getElementById('cert-date').innerText = date.toLocaleDateString();
+        
+        document.getElementById('cert-modal').classList.add('show');
+    }
+
+    function closeModal() {
+        document.getElementById('modal').classList.remove('show');
+        hiddenInput.focus();
+    }
+
+    function toggleTheme() {
+        const html = document.documentElement;
+        const btn = document.getElementById('theme-btn');
+        if (html.getAttribute('data-theme') === 'dark') {
+            html.setAttribute('data-theme', 'light');
+            btn.innerText = '🌙 Theme';
+            localStorage.setItem('theme', 'light');
+        } else {
+            html.setAttribute('data-theme', 'dark');
+            btn.innerText = '☀️ Theme';
+            localStorage.setItem('theme', 'dark');
+        }
+    }
+
+    // Run on load
+    window.onload = init;
+
+</script>
+</body>
+</html>
